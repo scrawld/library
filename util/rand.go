@@ -1,10 +1,10 @@
 package util
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"math/rand"
-	"time"
 
 	"github.com/shopspring/decimal"
 )
@@ -14,7 +14,6 @@ func RandNum(min, max int) int {
 	if max < min || max == min {
 		return min
 	}
-	rand.Seed(time.Now().UnixNano())
 	return min + rand.Intn(max-min+1)
 }
 
@@ -55,7 +54,6 @@ func SplitRedPacket(packetCount int64, totalAmount, minAmount, maxAmount decimal
 	if totalAmount.LessThanOrEqual(minTotalAmount) {
 		return nil, fmt.Errorf("Total amount must be greater than to %s", minTotalAmount)
 	}
-	rand.Seed(time.Now().UnixNano())
 
 	// 用于生成随机金额的函数
 	generateRandom := func(amount decimal.Decimal) decimal.Decimal {
@@ -87,7 +85,6 @@ func SplitRedPacket(packetCount int64, totalAmount, minAmount, maxAmount decimal
 
 // GenerateRandomLetters 生成指定长度的随机字母的随机码(不包含o/O/I/l)
 func GenerateRandomLetters(length uint) string {
-	rand.Seed(time.Now().UnixNano())
 	charset := "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ"
 
 	code := make([]byte, length)
@@ -99,7 +96,6 @@ func GenerateRandomLetters(length uint) string {
 
 // GenerateRandomCode 生成指定长度的随机字母和数字的随机码(不包含o/O/I/l和0)
 func GenerateRandomCode(length uint) string {
-	rand.Seed(time.Now().UnixNano())
 	charset := "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ123456789"
 
 	code := make([]byte, length)
@@ -166,4 +162,25 @@ func CalcZeroProbability(quota float64) float64 {
 	quota = math.Max(quota, 0.01)
 	prob := zeroProbBase + (1 - math.Exp(-zeroProbGrowth/quota))
 	return math.Min(0.95, math.Max(zeroProbBase, prob))
+}
+
+// GenUniqueRandInts 生成指定数量的互不重复随机整数，范围为 [minVal, maxVal]
+func GenUniqueRandInts(count, minVal, maxVal int) ([]int, error) {
+	if count < 0 {
+		return nil, errors.New("count must be >= 0")
+	}
+	if minVal > maxVal {
+		return nil, errors.New("minVal must be <= maxVal")
+	}
+	span := maxVal - minVal + 1
+	if count > span {
+		return nil, errors.New("count exceeds the number of distinct values in range")
+	}
+	// 随机排列后取前 count 个,保证不重复
+	perm := rand.Perm(span)
+	res := make([]int, count)
+	for i := 0; i < count; i++ {
+		res[i] = perm[i] + minVal
+	}
+	return res, nil
 }

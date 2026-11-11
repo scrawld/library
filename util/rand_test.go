@@ -5,6 +5,7 @@ import (
 
 	"github.com/scrawld/library/util"
 	"github.com/shopspring/decimal"
+	"github.com/stretchr/testify/require"
 )
 
 // TestGenRandomAmount_DecreasingQuota 测试多次调用 GenRandomAmount 时 quota 逐渐变小
@@ -54,5 +55,16 @@ func TestCalcZeroProbability(t *testing.T) {
 			t.Errorf("CalcZeroProbability(%f) = %f, expected in range [%f, %f]",
 				tt.quota, prob, tt.min, tt.max)
 		}
+	}
+}
+
+// TestGenUniqueRandInts
+func TestGenUniqueRandInts(t *testing.T) {
+	for i := 0; i < 5; i++ {
+		res, err := util.GenUniqueRandInts(5, 1, 90)
+		require.NoError(t, err)
+		require.Len(t, res, 5)
+
+		t.Logf("第 %d 次随机数结果: %v", i+1, res)
 	}
 }

@@ -3,7 +3,6 @@ package util
 import (
 	"math/rand"
 	"slices"
-	"time"
 )
 
 // InSlice 函数搜索数组中是否存在指定的值
@@ -48,7 +47,6 @@ func SliceUnique[T comparable](slice []T) (r []T) {
 
 // SliceShuffle 函数把数组中的元素按随机顺序重新排列
 func SliceShuffle[T any](slice []T) {
-	rand.Seed(time.Now().UnixNano())
 	for i := len(slice) - 1; i > 0; i-- {
 		k := rand.Intn(i + 1)
 		slice[k], slice[i] = slice[i], slice[k]
